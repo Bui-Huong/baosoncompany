@@ -12,7 +12,8 @@ export default {
         'bannerNgang':"url('src/components/images/bannerdoc2.jpg')",
       },
       fontFamily: {
-        poppins: ["Arial", "sans-serif"]
+        poppins: ["Arial", "sans-serif"],
+        serif: ['"Noto Serif"', '"Times New Roman"', "serif"],
       },
       colors: {
         'KCTBS-blue': '#007b9c',
