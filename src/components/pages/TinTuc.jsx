@@ -3,12 +3,15 @@ import { Link } from "react-router-dom";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import AnhBia from "./AnhBia";
-import { baiViet, dinhDangNgay } from "../data/baiViet";
+import { dinhDangNgay } from "../data/baiViet";
+import { useBaiViet } from "../data/sanity";
 
 const chuyenMuc = ["Tất cả", "Công ty", "Dự án", "Đời sống"];
 
 const TinTuc = () => {
   const [muc, setMuc] = useState("Tất cả");
+  const tai = useBaiViet();
+  const baiViet = tai || [];
 
   useEffect(() => {
     document.title = "Tin tức | Kết cấu Bảo Sơn";
@@ -38,6 +41,8 @@ const TinTuc = () => {
             </button>
           ))}
         </div>
+
+        {!tai && <p>Đang tải tin...</p>}
 
         {/* Tin nổi bật + 3 tin bên phải */}
         {tinChinh && (

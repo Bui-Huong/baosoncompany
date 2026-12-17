@@ -3,10 +3,13 @@ import { Link, useParams } from "react-router-dom";
 import Navbar from "../Navbar";
 import Footer from "../Footer";
 import AnhBia from "./AnhBia";
-import { baiViet, dinhDangNgay } from "../data/baiViet";
+import { dinhDangNgay } from "../data/baiViet";
+import { useBaiViet } from "../data/sanity";
 
 const BaiViet = () => {
   const { slug } = useParams();
+  const tai = useBaiViet();
+  const baiViet = tai || [];
   const bai = baiViet.find((b) => b.slug === slug);
   const [dangXem, setDangXem] = useState(null); // ảnh đang phóng to
 
@@ -16,8 +19,8 @@ const BaiViet = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     setDangXem(null);
-    document.title = bai ? `${bai.title} | Kết cấu Bảo Sơn` : "Không tìm thấy bài viết";
-  }, [slug]);
+    document.title = bai ? `${bai.title} | Kết cấu Bảo Sơn` : "Tin tức | Kết cấu Bảo Sơn";
+  }, [slug, bai?.title]);
 
   // Phím Esc và mũi tên khi đang phóng to ảnh
   useEffect(() => {
@@ -37,7 +40,7 @@ const BaiViet = () => {
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-24 sm:pt-36 text-gray-900">
         {!bai ? (
           <p>
-            Không tìm thấy bài viết. <Link to="/tintuc" className="text-KCTBS-blue underline">Về trang tin tức</Link>
+            {tai ? "Không tìm thấy bài viết." : "Đang tải..."} <Link to="/tintuc" className="text-KCTBS-blue underline">Về trang tin tức</Link>
           </p>
         ) : (
           <div className="grid gap-10 lg:grid-cols-3">

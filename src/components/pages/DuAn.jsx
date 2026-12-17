@@ -3,16 +3,19 @@ import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../Navbar.jsx";
 import Footer from "../Footer.jsx";
 import LienHeCuoi from "./LienHeCuoi";
-import { duAn, congDoan } from "../data/duAn";
+import { congDoan } from "../data/duAn";
+import { useDuAn } from "../data/sanity";
 import "./duAn.css";
 
 // Bỏ dấu để gõ "gia binh" vẫn tìm ra "Gia Bình"
 const boDau = (s) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
-const cacGiaTri = (lay) => [...new Set(duAn.map(lay))].sort();
 const MOI_LAN = 12;
 
 const DuAn = () => {
+  const tai = useDuAn();
+  const duAn = tai || [];
+  const cacGiaTri = (lay) => [...new Set(duAn.map(lay).filter(Boolean))].sort();
   // Bộ lọc lưu trên đường link: bấm quay lại không mất, và gửi được cho khách
   const [thamSo, setThamSo] = useSearchParams();
   const tim = thamSo.get("tim") || "";
@@ -35,12 +38,14 @@ const DuAn = () => {
   );
 
   const [so, setSo] = useState(0);
-  const noiBat = duAn.filter((d) => ["nha-may-gia-binh", "xuong-quang-tuan", "kcn-nguyen-khe"].includes(d.slug));
+  const chonSan = duAn.filter((d) => d.noiBat && d.anh.length);
+  const noiBat = chonSan.length ? chonSan : duAn.filter((d) => d.anh.length).slice(0, 3);
+  const hienTai = noiBat[so % (noiBat.length || 1)];
 
   useEffect(() => {
     document.title = "Dự án | Kết cấu Bảo Sơn";
     window.scrollTo(0, 0);
-    const hen = setInterval(() => setSo((i) => (i + 1) % noiBat.length), 5000);
+    const hen = setInterval(() => setSo((i) => i + 1), 5000);
     return () => clearInterval(hen);
   }, []);
 
@@ -58,12 +63,14 @@ const DuAn = () => {
                 <a className="da-nut vien" href="tel:0962127788">Gọi 0962 127 788</a>
               </div>
             </div>
-            <Link to={`/duan/${noiBat[so].slug}`} className="da-mai">
-              {noiBat.map((d, i) => (
-                <img key={d.slug} src={d.anh[0]} alt={d.ten} className={i === so ? "hien" : ""} />
-              ))}
-              <span>{noiBat[so].ten}</span>
-            </Link>
+            {hienTai && (
+              <Link to={`/duan/${hienTai.slug}`} className="da-mai">
+                {noiBat.map((d) => (
+                  <img key={d.slug} src={d.anh[0]} alt={d.ten} className={d === hienTai ? "hien" : ""} />
+                ))}
+                <span>{hienTai.ten}</span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -92,7 +99,8 @@ const DuAn = () => {
               ))}
             </div>
 
-            {ketQua.length === 0 && (
+            {!tai && <p style={{ marginTop: 32 }}>Đang tải dự án...</p>}
+            {tai && ketQua.length === 0 && (
               <p style={{ marginTop: 32 }}>
                 Không có dự án phù hợp.{" "}
                 <button type="button" className="da-xoa" onClick={() => setThamSo({}, { replace: true })}>Xoá bộ lọc</button>

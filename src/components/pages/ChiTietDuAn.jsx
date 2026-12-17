@@ -3,20 +3,21 @@ import { Link, useParams } from "react-router-dom";
 import Navbar from "../Navbar.jsx";
 import Footer from "../Footer.jsx";
 import LienHeCuoi from "./LienHeCuoi";
-import { duAn } from "../data/duAn";
+import { useDuAn } from "../data/sanity";
 import "./duAn.css";
 
 const ChiTietDuAn = () => {
   const { slug } = useParams();
-  const d = duAn.find((x) => x.slug === slug);
+  const tai = useDuAn();
+  const d = tai?.find((x) => x.slug === slug);
   const [xem, setXem] = useState(null);
   const chuyen = (b) => setXem((i) => (i + b + d.anh.length) % d.anh.length);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setXem(null);
-    document.title = d ? `${d.ten} | Kết cấu Bảo Sơn` : "Không tìm thấy dự án";
-  }, [slug]);
+    document.title = d ? `${d.ten} | Kết cấu Bảo Sơn` : "Dự án | Kết cấu Bảo Sơn";
+  }, [slug, d?.ten]);
 
   useEffect(() => {
     if (xem === null) return;
@@ -34,7 +35,7 @@ const ChiTietDuAn = () => {
       <>
         <Navbar />
         <main className="da">
-          <p className="da-khung" style={{ padding: 40 }}>Không tìm thấy dự án. <Link to="/duan">Xem tất cả dự án</Link></p>
+          <p className="da-khung" style={{ padding: 40 }}>{tai ? "Không tìm thấy dự án." : "Đang tải..."} <Link to="/duan">Xem tất cả dự án</Link></p>
         </main>
         <Footer />
       </>

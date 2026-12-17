@@ -1,0 +1,18 @@
+{
+  "name": "quan-ly-bao-son",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "chuyen-du-lieu": "sanity exec chuyen-du-lieu.mjs --with-user-token"
+  },
+  "dependencies": {
+    "@sanity/locale-vi-vn": "^1.1.41",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  }
+}
